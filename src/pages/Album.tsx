@@ -1,8 +1,10 @@
 import { useState, useRef, useMemo } from 'react';
-import { Download, Check, BookOpen, Image, Clock, MessageSquare, Loader2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Download, Check, BookOpen, Image, Clock, MessageSquare, Loader2, Sparkles, Upload } from 'lucide-react';
 import html2canvas from 'html2canvas';
 import Layout from '@/components/Layout';
 import AlbumContent from '@/components/AlbumContent';
+import Empty from '@/components/Empty';
 import { useStore } from '@/store/useStore';
 import { cn } from '@/lib/utils';
 
@@ -10,6 +12,7 @@ type TabType = 'answers' | 'events' | 'photos';
 
 export default function Album() {
   const { answers, timelineEvents, photos } = useStore();
+  const navigate = useNavigate();
   const [selectedAnswerIds, setSelectedAnswerIds] = useState<Set<string>>(new Set());
   const [selectedEventIds, setSelectedEventIds] = useState<Set<string>>(new Set());
   const [selectedPhotoIds, setSelectedPhotoIds] = useState<Set<string>>(new Set());
@@ -203,10 +206,23 @@ export default function Album() {
                     </div>
                     <div className="space-y-2 max-h-80 overflow-y-auto pr-2">
                       {answers.length === 0 ? (
-                        <div className="text-center py-10 text-brown-300">
-                          <MessageSquare className="w-10 h-10 mx-auto mb-2" />
-                          <p className="text-sm">还没有回答记录</p>
-                        </div>
+                        <Empty
+                          compact
+                          icon={MessageSquare}
+                          title="还没有回答记录"
+                          description={
+                            timelineEvents.length > 0 || photos.length > 0
+                              ? '去回答一些问题，让回忆册更丰富'
+                              : '开始回答问题，记录家庭故事'
+                          }
+                          action={{
+                            label: '去答题',
+                            icon: Sparkles,
+                            onClick: () => navigate('/questions'),
+                            variant: 'secondary',
+                          }}
+                          className="py-10"
+                        />
                       ) : (
                         answers.map((answer) => (
                           <div
@@ -267,10 +283,23 @@ export default function Album() {
                     </div>
                     <div className="space-y-2 max-h-80 overflow-y-auto pr-2">
                       {timelineEvents.length === 0 ? (
-                        <div className="text-center py-10 text-brown-300">
-                          <Clock className="w-10 h-10 mx-auto mb-2" />
-                          <p className="text-sm">还没有时间事件</p>
-                        </div>
+                        <Empty
+                          compact
+                          icon={Clock}
+                          title="还没有时间事件"
+                          description={
+                            answers.length > 0 || photos.length > 0
+                              ? '把已有内容整理成时间轴，让记忆更有脉络'
+                              : '去添加时间事件，串联人生重要时刻'
+                          }
+                          action={{
+                            label: '去添加',
+                            icon: Sparkles,
+                            onClick: () => navigate('/timeline'),
+                            variant: 'secondary',
+                          }}
+                          className="py-10"
+                        />
                       ) : (
                         timelineEvents.map((event) => (
                           <div
@@ -334,9 +363,24 @@ export default function Album() {
                     </div>
                     <div className="grid grid-cols-3 gap-2 max-h-80 overflow-y-auto pr-2">
                       {photos.length === 0 ? (
-                        <div className="col-span-3 text-center py-10 text-brown-300">
-                          <Image className="w-10 h-10 mx-auto mb-2" />
-                          <p className="text-sm">还没有照片</p>
+                        <div className="col-span-3">
+                          <Empty
+                            compact
+                            icon={Image}
+                            title="还没有照片"
+                            description={
+                              answers.length > 0 || timelineEvents.length > 0
+                                ? '上传老照片配上故事，让回忆更生动'
+                                : '去上传照片，记录珍贵瞬间'
+                            }
+                            action={{
+                              label: '去上传',
+                              icon: Upload,
+                              onClick: () => navigate('/photos'),
+                              variant: 'secondary',
+                            }}
+                            className="py-10"
+                          />
                         </div>
                       ) : (
                         photos.map((photo) => (

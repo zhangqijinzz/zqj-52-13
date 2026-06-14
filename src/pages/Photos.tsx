@@ -1,7 +1,8 @@
 import { useState, useRef } from 'react';
-import { Upload, X, Users, MapPin, Calendar, BookOpen, Trash2 } from 'lucide-react';
+import { Upload, X, Users, MapPin, Calendar, Image, Trash2, Clock, Sparkles } from 'lucide-react';
 import Layout from '@/components/Layout';
 import PhotoCard from '@/components/PhotoCard';
+import Empty from '@/components/Empty';
 import { useStore } from '@/store/useStore';
 import type { Photo } from '@/types';
 
@@ -24,7 +25,7 @@ const initialForm: PhotoFormData = {
 };
 
 export default function Photos() {
-  const { photos, addPhoto, updatePhoto, deletePhoto } = useStore();
+  const { photos, answers, timelineEvents, addPhoto, updatePhoto, deletePhoto } = useStore();
   const [showModal, setShowModal] = useState(false);
   const [editingPhoto, setEditingPhoto] = useState<Photo | null>(null);
   const [formData, setFormData] = useState<PhotoFormData>(initialForm);
@@ -114,13 +115,28 @@ export default function Photos() {
         </div>
 
         {photos.length === 0 ? (
-          <div className="text-center py-20">
-            <div className="w-24 h-24 bg-brown-50 rounded-full flex items-center justify-center mx-auto mb-4">
-              <BookOpen className="w-12 h-12 text-brown-300" />
-            </div>
-            <p className="text-brown-400 mb-2">还没有上传照片</p>
-            <p className="text-brown-300 text-sm">点击上方按钮，上传第一张有故事的老照片</p>
-          </div>
+          <Empty
+            icon={Image}
+            title={
+              answers.length > 0 && timelineEvents.length > 0
+                ? `你已经有 ${answers.length} 条回答和 ${timelineEvents.length} 个时间事件`
+                : answers.length > 0
+                ? `你已经记录了 ${answers.length} 条回答`
+                : timelineEvents.length > 0
+                ? `你已经有 ${timelineEvents.length} 个时间事件`
+                : '还没有上传照片'
+            }
+            description={
+              answers.length > 0 || timelineEvents.length > 0
+                ? '上传一些老照片，配上故事让记忆更加生动'
+                : '点击上方按钮，上传第一张有故事的老照片'
+            }
+            action={{
+              label: '上传照片',
+              icon: Upload,
+              onClick: openAddModal,
+            }}
+          />
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
             {photos.map((photo) => (

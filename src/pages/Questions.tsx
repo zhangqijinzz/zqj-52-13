@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react';
-import { Shuffle, Filter, Heart, BookOpen } from 'lucide-react';
+import { Shuffle, Filter, Heart, BookOpen, Sparkles } from 'lucide-react';
 import Layout from '@/components/Layout';
 import QuestionCard from '@/components/QuestionCard';
+import Empty from '@/components/Empty';
 import { useStore } from '@/store/useStore';
 import { getQuestionsByCategory, getRandomQuestion } from '@/data/questions';
 import { categoryLabels, type QuestionCategory } from '@/types';
@@ -149,12 +150,33 @@ export default function Questions() {
         </div>
 
         {displayQuestions.length === 0 ? (
-          <div className="text-center py-20">
-            <BookOpen className="w-16 h-16 text-brown-200 mx-auto mb-4" />
-            <p className="text-brown-400">
-              {showFavorites ? '还没有收藏的问题' : '该分类下暂无问题'}
-            </p>
-          </div>
+          <Empty
+            icon={showFavorites ? Heart : BookOpen}
+            title={
+              showFavorites
+                ? answers.length > 0
+                  ? '还没有收藏的回答'
+                  : '还没有收藏的问题'
+                : '该分类下暂无问题'
+            }
+            description={
+              showFavorites
+                ? answers.length > 0
+                  ? '去回答问题时点击收藏，把喜欢的故事收集起来'
+                  : '回答一些问题，并收藏你喜欢的故事'
+                : '试试其他分类，发现更多值得回忆的问题'
+            }
+            action={
+              showFavorites
+                ? {
+                    label: '去回答问题',
+                    icon: Sparkles,
+                    onClick: () => setShowFavorites(false),
+                    variant: 'secondary' as const,
+                  }
+                : undefined
+            }
+          />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {displayQuestions.map((question, index) => (

@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Plus, X, Clock, MapPin, Users } from 'lucide-react';
+import { Plus, X, Clock, MapPin, Users, Sparkles, Image } from 'lucide-react';
 import Layout from '@/components/Layout';
 import TimelineNode from '@/components/TimelineNode';
+import Empty from '@/components/Empty';
 import { useStore } from '@/store/useStore';
 import type { TimelineEvent } from '@/types';
 
@@ -22,7 +23,7 @@ const initialForm: EventFormData = {
 };
 
 export default function Timeline() {
-  const { timelineEvents, addTimelineEvent, updateTimelineEvent, deleteTimelineEvent } =
+  const { timelineEvents, answers, photos, addTimelineEvent, updateTimelineEvent, deleteTimelineEvent } =
     useStore();
   const [showModal, setShowModal] = useState(false);
   const [editingEvent, setEditingEvent] = useState<TimelineEvent | null>(null);
@@ -103,11 +104,28 @@ export default function Timeline() {
         </div>
 
         {sortedEvents.length === 0 ? (
-          <div className="text-center py-20">
-            <Clock className="w-16 h-16 text-brown-200 mx-auto mb-4" />
-            <p className="text-brown-400 mb-2">还没有时间轴事件</p>
-            <p className="text-brown-300 text-sm">点击上方按钮，记录第一个重要时刻</p>
-          </div>
+          <Empty
+            icon={Clock}
+            title={
+              answers.length > 0 && photos.length > 0
+                ? `你已经记录了 ${answers.length} 条回答和 ${photos.length} 张照片`
+                : answers.length > 0
+                ? `你已经记录了 ${answers.length} 条回答`
+                : photos.length > 0
+                ? `你已经上传了 ${photos.length} 张照片`
+                : '还没有时间轴事件'
+            }
+            description={
+              answers.length > 0 || photos.length > 0
+                ? '不如把它们整理成一条时间轴，让记忆按顺序串联起来'
+                : '点击上方按钮，记录第一个重要时刻'
+            }
+            action={{
+              label: '添加事件',
+              icon: Plus,
+              onClick: openAddModal,
+            }}
+          />
         ) : (
           <div className="relative">
             <div className="timeline-line" />
